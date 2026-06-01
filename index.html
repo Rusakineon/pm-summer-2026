@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☀️ RSG PM · Лето 2026</title>
+<style>
+  :root{ --card-w: 380px; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100%;
+    background:linear-gradient(160deg,#ffd86b 0%,#ff9a5a 28%,#ff6a88 60%,#6ec5ff 100%);
+    display:flex;flex-direction:column;align-items:center;
+    padding:32px 16px 56px;color:#2b2b3a;
+  }
+  h1{font-size:30px;text-align:center;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.18);letter-spacing:.5px}
+  .sub{margin-top:6px;color:#fff;opacity:.95;font-size:15px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .controls{margin:22px 0 8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  input{
+    border:none;border-radius:12px;padding:12px 14px;font-size:15px;width:220px;
+    box-shadow:0 4px 14px rgba(0,0,0,.12);outline:none;
+  }
+  button{
+    border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .08s ease, filter .15s ease;
+  }
+  button:active{transform:translateY(1px) scale(.99)}
+  .primary{background:#2b2b3a;color:#fff}
+  .ghost{background:rgba(255,255,255,.85);color:#2b2b3a}
+  button:hover{filter:brightness(1.05)}
+
+  .card{
+    width:var(--card-w);max-width:94vw;margin-top:18px;background:#fff;border-radius:24px;
+    box-shadow:0 18px 40px rgba(0,0,0,.22);overflow:hidden;
+    transform:scale(.96);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s ease;
+  }
+  .card.show{transform:scale(1);opacity:1}
+  .card-top{ padding:22px 22px 12px;text-align:center;color:#fff;position:relative; }
+  .avatar-wrap{display:flex;justify-content:center;margin-bottom:8px}
+  .avatar-img{
+    width:130px;height:130px;border-radius:50%;background:#fff;
+    box-shadow:0 8px 18px rgba(0,0,0,.20);border:4px solid rgba(255,255,255,.85);object-fit:cover;
+  }
+  .title{font-size:22px;font-weight:800;margin-top:6px;line-height:1.2}
+  .name{font-size:14px;opacity:.92;margin-top:4px;letter-spacing:.4px}
+  .card-body{padding:16px 22px 22px;background:#fff}
+  .vibe{font-size:15px;font-style:italic;color:#555;text-align:center;margin:4px 0 16px}
+  .stat{margin:10px 0}
+  .stat-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:#444}
+  .bar{height:10px;border-radius:8px;background:#eee;overflow:hidden}
+  .fill{height:100%;border-radius:8px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+  .forecast{
+    margin-top:16px;padding:13px 15px;border-radius:14px;background:#fff6e8;border:1px dashed #ffb347;
+    font-size:14px;color:#7a4b00;text-align:center;
+  }
+  .forecast b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:3px}
+
+  .joke-card{
+    width:var(--card-w);max-width:94vw;margin-top:16px;background:rgba(255,255,255,.95);border-radius:20px;
+    box-shadow:0 12px 28px rgba(0,0,0,.18);padding:18px 20px;text-align:center;
+  }
+  .joke-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .joke-head .lbl{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#ff6a88;font-weight:800}
+  .joke-head button{padding:7px 12px;font-size:13px;background:#ff6a88;color:#fff}
+  .joke-text{font-size:15px;line-height:1.45;color:#333}
+
+  .share{margin-top:22px;color:#fff;font-size:14px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.15);max-width:380px}
+  .footer{margin-top:18px;color:rgba(255,255,255,.85);font-size:12px}
+</style>
+</head>
+<body>
+  <h1>☀️ Какой ты PM этим летом?</h1>
+  <div class="sub">RSG Product Team · Лето 2026 · первый день лета 🏖️</div>
+
+  <div class="controls">
+    <input id="name" type="text" placeholder="Твоё имя (напр. Аня)" maxlength="24" autocomplete="off">
+    <button class="primary" id="go">Сгенерировать ✨</button>
+    <button class="ghost" id="rnd">🎲 Рандом</button>
+  </div>
+
+  <div class="card" id="card">
+    <div class="card-top" id="top">
+      <div class="avatar-wrap"><img id="avatarImg" class="avatar-img" alt="avatar"></div>
+      <div class="title" id="title"></div>
+      <div class="name" id="cardname"></div>
+    </div>
+    <div class="card-body">
+      <div class="vibe" id="vibe"></div>
+      <div id="stats"></div>
+      <div class="forecast"><b>Прогноз на лето</b><span id="forecast"></span></div>
+    </div>
+  </div>
+
+  <div class="joke-card">
+    <div class="joke-head">
+      <span class="lbl">🎤 Анекдот про лето</span>
+      <button id="jokeBtn">🎲 Ещё</button>
+    </div>
+    <div class="joke-text" id="joke"></div>
+  </div>
+
+  <div class="share">📸 Скринь свою карточку и кидай в <b>#giga-pm</b> — соберём всю летнюю PM-сборную!</div>
+  <div class="footer">сделано с ❤️ Hanna × Claude</div>
+
+<script>
+// ---- seeded RNG (mulberry32) ----
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return (h^=h>>>16)>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+const TITLES=[
+  "Пляжный Продакт-Овнер","Дзен-Скрам-Мастер на шезлонге","Коктейльный Координатор",
+  "Солнечный Стейкхолдер-Шептун","Прохладный Канбан-Капитан","Горячий Деливери-Дайвер",
+  "Тропический Таск-Тамер","Мороженый Майлстоун-Менеджер","Сёрф-Спринт Специалист",
+  "Шезлонг-Стратег","Бэкенд-до-Барбекю Босс","Вельвет-Velocity Вайбмейкер",
+  "Чил-Чародей Дедлайнов","Пина-колада Приоритизатор","Загорелый Эджайл-Адмирал"
+];
+const VIBES=[
+  "дедлайны горят, но и загар ровный 🔥","ведёт стендап прямо из гамака 🌴",
+  "burndown-чарт в форме пальмы 🌊","закрывает тикеты быстрее, чем тает эскимо 🍦",
+  "ретро проводит у бассейна 💧","роадмеп пахнет солнцезащитным кремом ☀️",
+  "блокеры? не этим летом 😎","velocity на максималках, как волна на сёрфе 🏄",
+  "каждый синк — как коктейль в 17:00 🍹","спокойствие океана + скорость катамарана ⛵"
+];
+const FORECASTS=[
+  "Ожидается высокое давление… от количества тасок. Но ты справишься 💪",
+  "Солнечно с вероятностью успешного релиза 80% 🚀",
+  "Возможны кратковременные ливни из митингов, потом — ясно и тепло 🌤️",
+  "Прогноз: 3 закрытых эпика и ни одного перенесённого отпуска 🏖️",
+  "Лёгкий бриз продуктивности на весь сезон 🍃",
+  "Тепло, ясно, ретроспективно приятно ✨",
+  "Волны задач чередуются со штилем кофе ☕",
+  "Жара дедлайнов спадает к вечеру пятницы 🌅"
+];
+const STAT_NAMES=[
+  ["Уровень загара","🏖️"],["Запас мороженого","🍦"],["Сопротивление дедлайнам","🛡️"],
+  ["Заряд вайба","🔋"],["Чил-фактор","😎"],["Velocity на сёрфе","🏄"],
+  ["Зарядка коктейлями","🍹"],["Стойкость к жаре","☀️"]
+];
+const JOKES=[
+  "Поймал солнечный удар прямо на дейли. Теперь мой burndown-чарт светится в темноте.",
+  "Лето такое жаркое, что ноутбук начал компилировать борщ.",
+  "Купил надувной матрас в форме Gantt-диаграммы — теперь даже на воде дедлайны не отпускают.",
+  "— Куда едешь в отпуск? — В backlog. Там столько всего, что хватит на три жизни.",
+  "Жара такая, что таски закрываются сами, от испарения.",
+  "Встретились скрам-мастер, продакт и солнце. Солнце: «Я грею всех одинаково». Продакт: «А я приоритизирую, кого греть первым».",
+  "Лето в IT — это когда кондиционер сломан, прод горит, но ты в шортах, значит work-life balance достигнут.",
+  "Пошёл на пляж «на часик». Вернулся через две недели тимлидом отдела загара.",
+  "— Почему не идёшь купаться? — Боюсь, что в воде тоже окажется ретроспектива.",
+  "Солнце вышло из-за туч и сразу попросило заэстимейтить задачу в стори-поинтах. Я ответил: «примерно бесконечность».",
+  "Сделал A/B-тест: загорал на левом боку и на правом. Победила гипотеза «сгорел равномерно».",
+  "Лето — единственный спринт, который никто не хочет закрывать.",
+  "Тимлид сказал «работаем удалённо у моря». Теперь у нас daily стоя в воде по пояс, и кто первый утонет — тот и закрыл задачу.",
+  "Поставил статус «в отпуске». Через минуту прилетело: «на 5 минуточек, по-быстрому». Это был июнь. С тех пор прошло лето."
+];
+const SHADES=["#2b2b3a","#ff6a88","#1f6feb","#0f9d58","#7a3cff","#ff8c00"];
+const TOPGRAD=[
+  "linear-gradient(135deg,#ff6a88,#ff9a5a)","linear-gradient(135deg,#36d1dc,#5b86e5)",
+  "linear-gradient(135deg,#ff8008,#ffc837)","linear-gradient(135deg,#f857a6,#ff5858)",
+  "linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#7f53ac,#647dee)"
+];
+const AVA_BG=["ffd5dc","ffdfbf","c0aede","b6e3f4","d1f4d0","ffd86b"];
+
+function pick(arr,r){return arr[Math.floor(r()*arr.length)];}
+
+// DiceBear avataaars — настоящий персонаж, детерминирован по seed, с летними очками
+function avatarURL(seed,r){
+  const bg=pick(AVA_BG,r);
+  const enc=encodeURIComponent(seed);
+  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${enc}`
+    +`&accessoriesProbability=100&accessories=sunglasses,wayfarers,round`
+    +`&backgroundColor=${bg}&radius=50`;
+}
+
+function render(name){
+  const named=!!(name&&name.trim());
+  const seedStr=named?name.trim().toLowerCase():("rnd"+Math.floor(Math.random()*1e9));
+  const r=mulberry32(hashStr(seedStr));
+  const title=pick(TITLES,r);
+  const vibe=pick(VIBES,r);
+  const forecast=pick(FORECASTS,r);
+  const grad=pick(TOPGRAD,r);
+
+  document.getElementById("top").style.background=grad;
+  document.getElementById("avatarImg").src=avatarURL(seedStr,r);
+  document.getElementById("title").textContent=title;
+  document.getElementById("cardname").textContent=named?("✦ "+name.trim()+" ✦"):"✦ твоя летняя версия ✦";
+  document.getElementById("vibe").textContent="«"+vibe+"»";
+  document.getElementById("forecast").textContent=forecast;
+
+  // 3 уникальных стата
+  const idx=[...Array(STAT_NAMES.length).keys()];
+  const chosen=[];
+  for(let i=0;i<3;i++){chosen.push(idx.splice(Math.floor(r()*idx.length),1)[0]);}
+  const statsEl=document.getElementById("stats");
+  statsEl.innerHTML="";
+  chosen.forEach(ci=>{
+    const [nm,em]=STAT_NAMES[ci];
+    const val=55+Math.floor(r()*45);
+    const color=pick(SHADES,r);
+    const div=document.createElement("div");
+    div.className="stat";
+    div.innerHTML=`<div class="stat-row"><span>${em} ${nm}</span><span>${val}%</span></div>
+      <div class="bar"><div class="fill" style="width:0;background:${color}"></div></div>`;
+    statsEl.appendChild(div);
+    requestAnimationFrame(()=>{div.querySelector(".fill").style.width=val+"%";});
+  });
+
+  const card=document.getElementById("card");
+  card.classList.remove("show");
+  void card.offsetWidth;
+  card.classList.add("show");
+}
+
+let lastJoke=-1;
+function newJoke(){
+  let i;do{i=Math.floor(Math.random()*JOKES.length);}while(i===lastJoke&&JOKES.length>1);
+  lastJoke=i;
+  document.getElementById("joke").textContent=JOKES[i];
+}
+
+document.getElementById("go").onclick=()=>render(document.getElementById("name").value);
+document.getElementById("rnd").onclick=()=>render("");
+document.getElementById("jokeBtn").onclick=newJoke;
+document.getElementById("name").addEventListener("keydown",e=>{if(e.key==="Enter")render(e.target.value);});
+// первый показ
+render("");
+newJoke();
+</script>
+</body>
+</html>
